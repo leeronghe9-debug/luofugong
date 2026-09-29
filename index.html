@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>罗浮宫展厅 · 产品选款</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; background: #faf9f7; color: #2d2a26; font-size: 14px; }
+
+/* 顶部 */
+.header { background: linear-gradient(135deg, #2d2a26 0%, #4a453d 100%); color: #fff; padding: 22px 18px 18px; }
+.header h1 { font-size: 19px; font-weight: 700; letter-spacing: .5px; }
+.header p { font-size: 12px; color: #b8b2a8; margin-top: 5px; }
+
+/* 搜索栏 */
+.search-bar { position: sticky; top: 0; z-index: 100; background: #faf9f7; padding: 10px 14px; }
+.search-box { width: 100%; padding: 11px 14px; border: 1px solid #e3ded6; border-radius: 12px; font-size: 14px; background: #fff; outline: none; }
+.search-box:focus { border-color: #b8a678; }
+.search-box::placeholder { color: #b0a99c; }
+
+/* 分类筛选 */
+.cat-bar { display: flex; gap: 8px; padding: 0 14px 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cat-btn { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: 1px solid #e3ded6; background: #fff; font-size: 13px; color: #6b6357; cursor: pointer; }
+.cat-btn.active { background: #2d2a26; color: #fff; border-color: #2d2a26; }
+
+/* 产品网格 */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; padding: 4px 14px 90px; }
+.card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 5px rgba(0,0,0,.06); cursor: pointer; transition: transform .15s; }
+.card:active { transform: scale(.97); }
+.img-wrap { width: 100%; aspect-ratio: 4/3; background: #f2efe9; overflow: hidden; position: relative; }
+.img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.img-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #d5cec2; }
+.body { padding: 10px 11px 12px; }
+.name { font-size: 14px; font-weight: 700; color: #2d2a26; line-height: 1.35; margin-bottom: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.model { font-size: 11px; color: #a89e8f; margin-bottom: 7px; }
+.price { font-size: 16px; font-weight: 800; color: #a08030; }
+.price::before { content: ""; display: inline-block; width: 15px; height: 15px; vertical-align: -2px; margin-right: 3px; background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23a08030"%3E%3Cpath d="M12 2l2.4 7.6H22l-6.2 4.5 2.4 7.4-6.2-4.6-6.2 4.6 2.4-7.4L0 9.6h7.6z"/%3E%3C/svg%3E') no-repeat center/contain; }
+
+/* 详情弹窗 */
+.mask { display: none; position: fixed; inset: 0; background: rgba(30,28,24,.6); z-index: 999; justify-content: center; align-items: center; padding: 16px; }
+.mask.open { display: flex; }
+.modal { background: #fff; border-radius: 18px; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; position: relative; }
+.modal .close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; border: none; font-size: 14px; z-index: 2; }
+.d-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #f2efe9; }
+.d-body { padding: 16px 18px 22px; }
+.d-name { font-size: 19px; font-weight: 800; }
+.d-model { font-size: 12px; color: #a89e8f; margin-top: 4px; }
+.d-price-row { display: flex; align-items: center; justify-content: space-between; background: #faf7f0; border-radius: 12px; padding: 13px 15px; margin: 14px 0; }
+.d-price-row .label { font-size: 11px; color: #a08030; }
+.d-price-row .val { font-size: 26px; font-weight: 800; color: #a08030; }
+.d-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.d-item .label { font-size: 11px; color: #a89e8f; margin-bottom: 3px; }
+.d-item .val { font-size: 13px; color: #2d2a26; line-height: 1.5; word-break: break-word; }
+.d-item.full { grid-column: 1/-1; }
+
+/* 底部提示 */
+.footer-hint { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(45,42,38,.92); color: #fff; font-size: 12px; text-align: center; padding: 10px; z-index: 50; }
+
+/* 空状态 */
+.empty { text-align: center; padding: 60px 20px; color: #b0a99c; display: none; }
+.empty .icon { font-size: 44px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏛️ 罗浮宫展厅 · 产品选款</h1>
+  <p>以下为展厅现场样版 · 点击查看详情</p>
+</div>
+
+<div class="search-bar">
+  <input class="search-box" id="searchBox" type="search" placeholder="🔍 搜索产品、型号、材质…">
+</div>
+<div class="cat-bar" id="catBar"></div>
+
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty"><div class="icon">🔍</div><div>没有找到相关产品</div></div>
+
+<div class="footer-hint">如需报价或定制 · 请联系展厅工作人员</div>
+
+<!-- 详情弹窗 -->
+<div class="mask" id="detailMask" onclick="if(event.target===this)closeDetail()">
+  <div class="modal">
+    <button class="close" onclick="closeDetail()">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<script src="customer_data.js"></script>
+<script>
+let curCat = '全部';
+
+// 分类：按名称关键词分组
+const CATS = [
+  { name: '全部', kw: '' },
+  { name: '沙发', kw: ['沙发','单人位','双人位','三人位','转角','躺床','贵妃'] },
+  { name: '桌椅', kw: ['餐椅','桌','椅','凳','几','台'] },
+  { name: '吊床/秋千', kw: ['吊床','秋千','摇椅'] },
+  { name: '遮阳/伞', kw: ['伞','篷','棚'] },
+  { name: '其他', kw: ['屏风','餐车','床'] },
+];
+
+function catMatch(c, name) {
+  if (c.kw === '') return true;
+  return c.kw.some(k => name.includes(k));
+}
+
+function render() {
+  const q = (document.getElementById('searchBox').value || '').trim();
+  const cat = CATS.find(c => c.name === curCat);
+  let items = CUST_DATA.filter(p => {
+    const okCat = catMatch(cat, p.名称);
+    const okQ = !q || (p.名称 + p.型号 + p.材质 + p.规格).toLowerCase().includes(q.toLowerCase());
+    return okCat && okQ;
+  });
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = items.map(p => {
+    const img = p.图片 ? `<img src="${p.图片}" loading="lazy" alt="">` : `<div class="img-placeholder">🛋️</div>`;
+    const price = p.定价 ? `¥${Number(p.定价).toLocaleString()}` : '面议';
+    return `<div class="card" onclick="openDetail(${CUST_DATA.indexOf(p)})">
+      <div class="img-wrap">${img}</div>
+      <div class="body">
+        <div class="name">${esc(p.名称)}</div>
+        <div class="model">${esc(p.型号 || '')}</div>
+        <div class="price">${price}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('empty').style.display = items.length ? 'none' : 'block';
+}
+
+function esc(s) {
+  return String(s || '').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openDetail(idx) {
+  const p = CUST_DATA[idx];
+  const price = p.定价 ? `¥${Number(p.定价).toLocaleString()}` : '面议';
+  const img = p.图片 ? `<img class="d-img" src="${p.图片}" alt="">` : `<div class="d-img" style="display:flex;align-items:center;justify-content:center;font-size:48px;color:#d5cec2">🛋️</div>`;
+  document.getElementById('detailContent').innerHTML = `
+    <div>${img}</div>
+    <div class="d-body">
+      <div class="d-name">${esc(p.名称)}</div>
+      <div class="d-model">${esc(p.型号 || '')}</div>
+      <div class="d-price-row">
+        <div><div class="label">参考价</div><div class="val">${price}</div></div>
+        <div style="font-size:26px">🏷️</div>
+      </div>
+      <div class="d-spec">
+        ${dim('材质', p.材质)}
+        ${dim('规格', p.规格)}
+        ${dim('架色', p.架色)}
+        ${dim('颜色/面料', p.布色)}
+      </div>
+    </div>`;
+  document.getElementById('detailMask').classList.add('open');
+}
+
+function dim(label, val) {
+  return val ? `<div class="d-item ${val.length > 14 ? 'full' : ''}"><div class="label">${label}</div><div class="val">${esc(val)}</div></div>` : '';
+}
+
+function closeDetail() {
+  document.getElementById('detailMask').classList.remove('open');
+}
+
+// 初始化分类栏
+document.getElementById('catBar').innerHTML = CATS.map(c => 
+  `<button class="cat-btn ${c.name==='全部'?'active':''}" onclick="switchCat('${c.name}')">${c.name}</button>`
+).join('');
+
+function switchCat(n) {
+  curCat = n;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.textContent === n));
+  render();
+}
+
+document.getElementById('searchBox').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
